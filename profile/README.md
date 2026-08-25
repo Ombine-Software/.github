@@ -1,13 +1,13 @@
-# 🎮 Ombine Software
+# Ombine Software
 
-Estudio indie de desarrollo de videojuegos.
+Equipo de desarrollo de software — Argentina.
+
+## Proyectos
+
+| Repo | Descripción | Estado |
+|------|-------------|--------|
+| [little-crazy-wizard-gnomes](https://github.com/Ombine-Software/little-crazy-wizard-gnomes) | 2D platform-fighting game — Godot 4 | En progreso |
 
 ## Convenciones
 
-Todas nuestras reglas de equipo, estilo de código, branching strategy y workflow están documentadas en [CONTRIBUTING.md](../CONTRIBUTING.md).
-
-## Repos
-
-| Repo | Descripción |
-|---|---|
-| [little-crazy-wizard-gnomes](https://github.com/Ombine-Software/little-crazy-wizard-gnomes) | 2D platformer — Godot 4 |
+Reglas de equipo, estilo de código, branching strategy y workflow en [CONTRIBUTING.md](../CONTRIBUTING.md).
