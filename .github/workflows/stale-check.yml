@@ -1,0 +1,60 @@
+name: Stale Project Check
+
+on:
+  schedule:
+    - cron: '0 12 * * 1' # Cada lunes a las 12:00 UTC
+  workflow_dispatch: # Para correrlo manualmente
+
+jobs:
+  check-stale-repos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for inactive repos
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.ORG_TOKEN }}
+          script: |
+            const org = 'Ombine-Software';
+            const twoWeeksAgo = new Date();
+            twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+
+            // Repos internos que no cuentan
+            const excluded = ['.github', '.github-private', 'ideas', 'toolkit', 'demo-repository'];
+
+            const { data: repos } = await github.rest.repos.listForOrg({
+              org,
+              type: 'all',
+              sort: 'pushed',
+              per_page: 100
+            });
+
+            const staleRepos = [];
+
+            for (const repo of repos) {
+              if (excluded.includes(repo.name)) continue;
+              if (repo.archived) continue;
+
+              const lastPush = new Date(repo.pushed_at);
+              if (lastPush < twoWeeksAgo) {
+                const daysSince = Math.floor((new Date() - lastPush) / (1000 * 60 * 60 * 24));
+                staleRepos.push(`- **${repo.name}**: último push hace ${daysSince} días`);
+              }
+            }
+
+            if (staleRepos.length === 0) {
+              console.log('Todos los repos activos tienen actividad reciente.');
+              return;
+            }
+
+            // Crear issue en el repo ideas
+            const body = `## ⚠️ Proyectos sin actividad (2+ semanas)\n\n${staleRepos.join('\n')}\n\n**Según las reglas, hay que votar: se mata o se reactiva.**\n\nReaccionen:\n- 👍 = Reactivar\n- 👎 = Descartar`;
+
+            await github.rest.issues.create({
+              owner: org,
+              repo: 'ideas',
+              title: `[STALE] Proyectos sin actividad - ${new Date().toISOString().split('T')[0]}`,
+              body,
+              labels: ['stale']
+            });
+
+            console.log(`Creado issue de stale repos: ${staleRepos.length} repos inactivos.`);
